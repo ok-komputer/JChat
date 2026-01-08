@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/.idea/queries/Query.sql" value="155e7e88-0146-4e21-8367-f85bd3db50ae" />
+    <file url="file://$PROJECT_DIR$/src/main/java/me/zzy2357/server/Jdbc.java" value="155e7e88-0146-4e21-8367-f85bd3db50ae" />
+  </component>
+</project>
