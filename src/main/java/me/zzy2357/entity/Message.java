@@ -1,9 +1,13 @@
 package me.zzy2357.entity;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
 public class Message implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     public String username;
     public String content;
     public LocalDateTime time;

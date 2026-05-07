@@ -1,6 +1,12 @@
 package me.zzy2357.entity;
 
-public class User {
+import java.io.Serial;
+import java.io.Serializable;
+
+public class User implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     public String username;
     public String passwordHash;
 

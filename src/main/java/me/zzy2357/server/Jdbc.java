@@ -15,6 +15,14 @@ public class Jdbc {
     public Jdbc(String dbURL) throws SQLException {
         this.connection = DriverManager.getConnection(dbURL);
         instance = this;
+        initTables();
+    }
+
+    private void initTables() throws SQLException {
+        Statement s = connection.createStatement();
+        s.execute("CREATE TABLE IF NOT EXISTS user (username TEXT PRIMARY KEY, password_hash TEXT NOT NULL)");
+        s.execute("CREATE TABLE IF NOT EXISTS message (username TEXT NOT NULL, content TEXT NOT NULL, time TEXT NOT NULL)");
+        s.close();
     }
 
     public static Jdbc getInstance() {

@@ -17,7 +17,7 @@ public class Main {
             Server.getInstance().start();
         } else {
             Client client = new Client();
-            client.setVisible(true);
+            client.launchFX(args);
         }
     }
 }

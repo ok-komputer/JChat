@@ -1,18 +1,17 @@
 package me.zzy2357.server;
 
-import me.zzy2357.entity.Message;
-
-import java.io.*;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.sql.SQLException;
-import java.util.UUID;
 
 public class ConnectionThread extends Thread {
     private final Socket socket;
     private final Controller controller;
     public final ObjectOutputStream out;
     public final ObjectInputStream in;
-    public boolean verified = false;
+    public volatile boolean verified = false;
 
     public ConnectionThread(Socket socket) throws IOException {
         this.socket = socket;
@@ -25,18 +24,28 @@ public class ConnectionThread extends Thread {
     public void run() {
         while (!interrupted()) {
             try {
-                this.out.writeObject(this.controller.handleInput(this.in.readObject()));
-            } catch (IOException | ClassNotFoundException | SQLException e) {
-                throw new RuntimeException(e);
+                Object result = this.controller.handleInput(this.in.readObject());
+                if (result != null) {
+                    this.out.writeObject(result);
+                }
+            } catch (IOException e) {
+                System.out.println("Connection lost: " + e.getMessage());
+                break;
+            } catch (ClassNotFoundException e) {
+                System.out.println("Unknown object received: " + e.getMessage());
+                break;
+            } catch (SQLException e) {
+                System.out.println("Database error: " + e.getMessage());
+                break;
             }
         }
 
-        // 被停止，关闭 socket，从连接池移除
+        // 连接结束，关闭 socket，从连接池移除
         try {
             socket.close();
-            Server.getInstance().connectionPool.remove(this);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("Error closing socket: " + e.getMessage());
         }
+        Server.getInstance().connectionPool.remove(this);
     }
 }

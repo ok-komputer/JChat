@@ -1,11 +1,13 @@
 package me.zzy2357.entity.request;
 
+import java.io.Serial;
 import java.io.Serializable;
-import java.net.Socket;
 import java.util.HashMap;
-import java.util.Map;
 
 public class Request implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
+
     private HashMap<String, Object> content = new HashMap<>();
 
     public void setContent(String key, Object value) {

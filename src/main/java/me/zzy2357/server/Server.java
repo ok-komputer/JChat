@@ -6,18 +6,19 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Server {
     private static Server instance;
     public final ServerSocket socket;
-    public final ArrayList<ConnectionThread> connectionPool = new ArrayList<>();
+    public final List<ConnectionThread> connectionPool = new CopyOnWriteArrayList<>();
     private final int port;
-    private boolean stopped = false;
+    private volatile boolean stopped = false;
 
     public Server(int port) throws SQLException {
         this.port = port;
-        new Jdbc("jdbc:sqlite:resource:data.db");
+        new Jdbc("jdbc:sqlite:data.db");
         instance = this;
         try {
             socket = new ServerSocket(port);
@@ -40,16 +41,26 @@ public class Server {
     public void start() throws IOException {
         System.out.println("Server running at " + socket.getInetAddress() + ":" + port);
         while (!stopped) {
-            Socket clientSocket = socket.accept();
-            System.out.println("New connection from " + clientSocket.getInetAddress());
-            ConnectionThread connectionThread = new ConnectionThread(clientSocket);
-            connectionThread.start();
-            connectionPool.add(connectionThread);
+            try {
+                Socket clientSocket = socket.accept();
+                System.out.println("New connection from " + clientSocket.getInetAddress());
+                ConnectionThread connectionThread = new ConnectionThread(clientSocket);
+                connectionThread.start();
+                connectionPool.add(connectionThread);
+            } catch (IOException e) {
+                if (!stopped) {
+                    System.out.println("Accept failed: " + e.getMessage());
+                }
+            }
         }
     }
 
     public void stop() {
         stopped = true;
+        try {
+            socket.close();
+        } catch (IOException e) {
+            System.out.println("Error closing server socket: " + e.getMessage());
+        }
     }
-
 }

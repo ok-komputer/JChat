@@ -1,13 +1,6 @@
 package me.zzy2357.entity.request;
 
-import java.util.HashMap;
-
 public class SignupRequest extends Request {
-    private HashMap<String, String> content = new HashMap<>();
-    public SignupRequest() {
-        super();
-    }
-
     public void setUsername(String username) {
         setContent("username", username);
     }

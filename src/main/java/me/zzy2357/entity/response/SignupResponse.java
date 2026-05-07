@@ -1,5 +1,7 @@
 package me.zzy2357.entity.response;
 
+import me.zzy2357.entity.User;
+
 public class SignupResponse extends Response {
     public SignupResponse() {
         super();
@@ -15,6 +17,14 @@ public class SignupResponse extends Response {
 
     public String getError() {
         return (String) getContent("error");
+    }
+
+    public void setUser(User user) {
+        setContent("user", user);
+    }
+
+    public User getUser() {
+        return (User) getContent("user");
     }
 
     public void setError(String error) {

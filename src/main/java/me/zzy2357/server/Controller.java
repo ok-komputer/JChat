@@ -19,7 +19,7 @@ public class Controller {
         this.connectionThread = connectionThread;
     }
 
-    public LoginResponse loginControl(LoginRequest request) throws SQLException, IOException {
+    public LoginResponse loginControl(LoginRequest request) throws SQLException {
         LoginResponse response = new LoginResponse();
 
         User user = Jdbc.getInstance().getUser(request.getUsername());
@@ -33,11 +33,7 @@ public class Controller {
         } else {
             this.connectionThread.verified = true;
             response.setSuccess(true);
-            // 发送 50 条聊天记录给刚登录的用户
-            ArrayList<Message> messages = Jdbc.getInstance().getLastMessages(50);
-            for (Message message : messages) {
-                this.connectionThread.out.writeObject(message);
-            }
+            response.setUser(user);
         }
 
         return response;
@@ -50,13 +46,16 @@ public class Controller {
             response.setSuccess(false);
             response.setError("Username already exists");
         } else {
-            Jdbc.getInstance().createUser(new User(request.getUsername(), request.getPasswordHash()));
+            User user = new User(request.getUsername(), request.getPasswordHash());
+            Jdbc.getInstance().createUser(user);
+            this.connectionThread.verified = true;
             response.setSuccess(true);
+            response.setUser(user);
         }
 
         return response;
     }
-    
+
     public QuitResponse quitControl(QuitRequest request) {
         QuitResponse response = new QuitResponse();
 
@@ -68,8 +67,22 @@ public class Controller {
     }
 
     public Object handleInput(Object input) throws IOException, SQLException {
-        if (input instanceof Request) {
-            return handleRequest((Request) input);
+        if (input instanceof LoginRequest) {
+            LoginResponse response = loginControl((LoginRequest) input);
+            this.connectionThread.out.writeObject(response);
+            if (response.isSuccess()) {
+                sendHistoryMessages();
+            }
+            return null;
+        } else if (input instanceof SignupRequest) {
+            SignupResponse response = signupControl((SignupRequest) input);
+            this.connectionThread.out.writeObject(response);
+            if (response.isSuccess()) {
+                sendHistoryMessages();
+            }
+            return null;
+        } else if (input instanceof QuitRequest) {
+            return quitControl((QuitRequest) input);
         } else if (input instanceof Message) {
             return handleMessage((Message) input);
         } else {
@@ -77,10 +90,16 @@ public class Controller {
         }
     }
 
+    private void sendHistoryMessages() throws IOException, SQLException {
+        ArrayList<Message> messages = Jdbc.getInstance().getLastMessages(50);
+        for (Message message : messages) {
+            this.connectionThread.out.writeObject(message);
+        }
+    }
+
     public MessageResponse handleMessage(Message message) throws IOException, SQLException {
         MessageResponse response = new MessageResponse();
 
-        // 检查用户是否已登录
         if (!this.connectionThread.verified) {
             response.setSuccess(false);
             response.setError("Not logged in");
@@ -91,17 +110,5 @@ public class Controller {
 
         response.setSuccess(true);
         return response;
-    }
-
-    public Response handleRequest(Request request) throws SQLException, IOException {
-        if (request instanceof LoginRequest) {
-            return loginControl((LoginRequest) request);
-        } else if (request instanceof SignupRequest) {
-            return signupControl((SignupRequest) request);
-        } else if (request instanceof QuitRequest) {
-            return quitControl((QuitRequest) request);
-        } else {
-            return null;
-        }
     }
 }
