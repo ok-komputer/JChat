@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch4jConfig>
+  <headerType>gui</headerType>
+  <outfile>JChat.exe</outfile>
+  <jar>target/JChat-1.0-SNAPSHOT.jar</jar>
+  <dontWrapJar>false</dontWrapJar>
+  <errTitle>JChat</errTitle>
+  <chdir>.</chdir>
+  <priority>normal</priority>
+  <classPath>
+    <mainClass>me.zzy2357.Main</mainClass>
+  </classPath>
+  <jre>
+    <path>%JAVA_HOME%;%PATH%</path>
+    <minVersion>21</minVersion>
+    <opt>-Dprism.forceGPU=true</opt>
+    <opt>-Dfile.encoding=UTF-8</opt>
+  </jre>
+  <versionInfo>
+    <fileVersion>1.0.0.0</fileVersion>
+    <txtFileVersion>1.0</txtFileVersion>
+    <fileDescription>JChat - Java Chat Application</fileDescription>
+    <copyright>2026</copyright>
+    <productVersion>1.0.0.0</productVersion>
+    <txtProductVersion>1.0</txtProductVersion>
+    <productName>JChat</productName>
+    <internalName>JChat</internalName>
+    <originalFilename>JChat.exe</originalFilename>
+    <language>SIMPLIFIED_CHINESE</language>
+  </versionInfo>
+  <messages>
+    <startupErr>Unable to start JChat.</startupErr>
+    <jreNotFoundErr>Java 21 or later is required to run JChat. Please install Java from https://adoptium.net</jreNotFoundErr>
+    <jreVersionErr>JChat requires Java 21 or later. Your current Java version is too old.</jreVersionErr>
+    <launcherErr>JChat launcher error. Please reinstall the application.</launcherErr>
+  </messages>
+</launch4jConfig>

@@ -117,19 +117,37 @@ public class Client extends Application {
         while (socket != null && !socket.isClosed()) {
             try {
                 Object obj = in.readObject();
-                if (obj instanceof Response) {
-                    handleResponse((Response) obj);
-                } else if (obj instanceof Message) {
-                    handleMessage((Message) obj);
+                if (obj instanceof Response response) {
+                    handleResponse(response);
+                } else if (obj instanceof Message message) {
+                    handleMessage(message);
                 }
             } catch (IOException e) {
-                System.out.println("Connection lost: " + e.getMessage());
+                disconnect();
                 break;
             } catch (ClassNotFoundException e) {
                 System.out.println("Unknown object received: " + e.getMessage());
                 break;
             }
         }
+    }
+
+    private void disconnect() {
+        System.out.println("Disconnected from server");
+        this.user = null;
+        try {
+            if (in != null) in.close();
+        } catch (IOException ignored) {}
+        try {
+            if (out != null) out.close();
+        } catch (IOException ignored) {}
+        try {
+            if (socket != null) socket.close();
+        } catch (IOException ignored) {}
+        this.in = null;
+        this.out = null;
+        this.socket = null;
+        Platform.runLater(() -> controller.usernameLabel.setText("Disconnected"));
     }
 
     public static String sha256(String password) {
