@@ -12,6 +12,9 @@ public class ConnectionThread extends Thread {
     public final ObjectOutputStream out;
     public final ObjectInputStream in;
     public volatile boolean verified = false;
+    public volatile String username = null;
+    public volatile boolean isPeer = false;
+    public volatile String peerId = null;
 
     public ConnectionThread(Socket socket) throws IOException {
         this.socket = socket;
@@ -20,14 +23,21 @@ public class ConnectionThread extends Thread {
         this.controller = new Controller(this);
     }
 
+    public void setUsername(String username) {
+        this.username = username;
+        Server.getInstance().onlineUsers.put(username, this);
+    }
+
+    public void forceClose() {
+        try { socket.close(); } catch (IOException ignored) {}
+        interrupt();
+    }
+
     @Override
     public void run() {
         while (!interrupted()) {
             try {
-                Object result = this.controller.handleInput(this.in.readObject());
-                if (result != null) {
-                    this.out.writeObject(result);
-                }
+                this.controller.handleInput(this.in.readObject());
             } catch (IOException e) {
                 System.out.println("Connection lost: " + e.getMessage());
                 break;
@@ -40,12 +50,15 @@ public class ConnectionThread extends Thread {
             }
         }
 
-        // 连接结束，关闭 socket，从连接池移除
-        try {
-            socket.close();
-        } catch (IOException e) {
-            System.out.println("Error closing socket: " + e.getMessage());
+        cleanup();
+    }
+
+    private void cleanup() {
+        if (username != null) {
+            Server.getInstance().onlineUsers.remove(username);
+            try { Server.getInstance().broadcastSystem(username + " left"); } catch (Exception ignored) {}
         }
+        try { socket.close(); } catch (IOException e) {}
         Server.getInstance().connectionPool.remove(this);
     }
 }

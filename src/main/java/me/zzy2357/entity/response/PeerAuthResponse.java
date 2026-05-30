@@ -1,0 +1,16 @@
+package me.zzy2357.entity.response;
+
+import java.io.Serial;
+
+public class PeerAuthResponse extends Response {
+    @Serial
+    private static final long serialVersionUID = 2101L;
+
+    public PeerAuthResponse() { super(); }
+
+    public void setSuccess(boolean success) { setContent("success", success); }
+    public boolean isSuccess() { return (boolean) getContent("success"); }
+
+    public void setError(String error) { setContent("error", error); }
+    public String getError() { return (String) getContent("error"); }
+}

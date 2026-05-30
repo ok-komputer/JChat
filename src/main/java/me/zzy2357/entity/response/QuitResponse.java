@@ -1,6 +1,11 @@
 package me.zzy2357.entity.response;
 
+import java.io.Serial;
+
 public class QuitResponse extends Response {
+    @Serial
+    private static final long serialVersionUID = 3003L;
+
     public QuitResponse() {
         super();
     }

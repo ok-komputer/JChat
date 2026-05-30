@@ -1,6 +1,11 @@
 package me.zzy2357.entity.response;
 
+import java.io.Serial;
+
 public class MessageResponse extends Response {
+    @Serial
+    private static final long serialVersionUID = 3004L;
+
     public MessageResponse() {
         super();
     }

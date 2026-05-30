@@ -1,6 +1,11 @@
 package me.zzy2357.entity.request;
 
+import java.io.Serial;
+
 public class LoginRequest extends Request {
+    @Serial
+    private static final long serialVersionUID = 2001L;
+
     public String getUsername() {
         return (String) this.getContent("username");
     }

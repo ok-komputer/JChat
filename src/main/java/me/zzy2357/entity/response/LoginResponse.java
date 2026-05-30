@@ -2,7 +2,12 @@ package me.zzy2357.entity.response;
 
 import me.zzy2357.entity.User;
 
+import java.io.Serial;
+
 public class LoginResponse extends Response {
+    @Serial
+    private static final long serialVersionUID = 3001L;
+
     public LoginResponse() {
         super();
     }

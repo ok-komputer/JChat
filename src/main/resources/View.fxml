@@ -53,7 +53,8 @@
          <menus>
             <Menu mnemonicParsing="false" text="连接">
               <items>
-                <MenuItem mnemonicParsing="false" onAction="#connectWindow" text="连接" />
+                <MenuItem fx:id="connectItem" mnemonicParsing="false" onAction="#connectWindow" text="连接" />
+                  <MenuItem fx:id="disconnectItem" mnemonicParsing="false" onAction="#disconnectAction" text="断开连接" visible="false" />
                   <MenuItem mnemonicParsing="false" onAction="#loginWindow" text="登录" />
                   <MenuItem mnemonicParsing="false" onAction="#signupWindow" text="注册" />
                   <MenuItem mnemonicParsing="false" onAction="#quit" text="退出" />
@@ -61,19 +62,20 @@
             </Menu>
             <Menu mnemonicParsing="false" text="关于">
                <items>
-                  <MenuItem mnemonicParsing="false" text="源代码" />
-                  <MenuItem mnemonicParsing="false" text="作者" />
+                  <MenuItem mnemonicParsing="false" onAction="#openSource" text="源代码" />
+                  <MenuItem mnemonicParsing="false" onAction="#aboutAuthor" text="作者" />
                </items>
             </Menu>
          </menus>
       </MenuBar>
-      <ScrollPane hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" vbarPolicy="ALWAYS" VBox.vgrow="ALWAYS">
+      <ScrollPane fx:id="messageScroll" hbarPolicy="NEVER" prefHeight="200.0" prefWidth="200.0" vbarPolicy="ALWAYS" VBox.vgrow="ALWAYS">
          <content>
             <GridPane fx:id="messageGrid" hgap="5.0" minWidth="780.0">
               <columnConstraints>
-                <ColumnConstraints halignment="RIGHT" minWidth="120.0" prefWidth="0.0" />
-                <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
-              </columnConstraints>
+              <ColumnConstraints halignment="RIGHT" minWidth="120.0" prefWidth="0.0" />
+              <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+              <ColumnConstraints halignment="RIGHT" minWidth="50.0" prefWidth="0.0" />
+            </columnConstraints>
               <rowConstraints>
                 <RowConstraints minHeight="10.0" valignment="TOP" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" valignment="TOP" vgrow="SOMETIMES" />
@@ -94,7 +96,17 @@
                   <Font size="16.0" />
                </font>
             </TextField>
-            <Button ellipsisString="↑" mnemonicParsing="false" onAction="#send" text="Send">
+            <Button mnemonicParsing="false" onAction="#pickFile" text="📎">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Button>
+            <Button mnemonicParsing="false" onAction="#clearFile" text="✕">
+               <font>
+                  <Font size="16.0" />
+               </font>
+            </Button>
+            <Button fx:id="sendButton" ellipsisString="↑" mnemonicParsing="false" onAction="#send" text="Send">
                <font>
                   <Font size="16.0" />
                </font>

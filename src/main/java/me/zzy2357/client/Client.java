@@ -6,6 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import me.zzy2357.entity.FileAttachment;
 import me.zzy2357.entity.Message;
 import me.zzy2357.entity.User;
 import me.zzy2357.entity.request.LoginRequest;
@@ -16,6 +17,7 @@ import me.zzy2357.entity.response.LoginResponse;
 import me.zzy2357.entity.response.MessageResponse;
 import me.zzy2357.entity.response.Response;
 import me.zzy2357.entity.response.SignupResponse;
+import me.zzy2357.util.HashUtil;
 
 import java.io.IOException;
 import java.io.ObjectInputStream;
@@ -30,6 +32,10 @@ public class Client extends Application {
     public ObjectInputStream in;
     public ObjectOutputStream out;
     private User user;
+
+    private static final int USERNAME_MIN = 3;
+    private static final int USERNAME_MAX = 30;
+    private static final int PASSWORD_MIN = 6;
 
     public Client() {
     }
@@ -64,38 +70,59 @@ public class Client extends Application {
     }
 
     public String getUsername() {
-        return user != null ? user.username : null;
+        return user != null ? user.getUsername() : null;
+    }
+
+    public static String validateUsername(String username) {
+        if (username == null || username.isBlank()) {
+            return "Username cannot be empty";
+        }
+        if (username.length() < USERNAME_MIN || username.length() > USERNAME_MAX) {
+            return "Username must be " + USERNAME_MIN + "-" + USERNAME_MAX + " characters";
+        }
+        if (!username.matches("[a-zA-Z0-9_]+")) {
+            return "Username can only contain letters, numbers, and underscores";
+        }
+        return null;
+    }
+
+    public static String validatePassword(String password) {
+        if (password == null || password.isBlank()) {
+            return "Password cannot be empty";
+        }
+        if (password.length() < PASSWORD_MIN) {
+            return "Password must be at least " + PASSWORD_MIN + " characters";
+        }
+        return null;
     }
 
     public void handleLoginResponse(LoginResponse loginResponse) {
-        if (loginResponse.isSuccess()) {
-            user = loginResponse.getUser();
-            Platform.runLater(() -> {
-                controller.usernameLabel.setText(user.username);
-                controller.messageGrid.setVisible(true);
-            });
-            System.out.println("Login success: " + user.username);
-        } else {
-            System.out.println("Login failed: " + loginResponse.getError());
-        }
+        handleAuthResponse(loginResponse.isSuccess(), loginResponse.getUser(),
+                loginResponse.getError(), "Login");
     }
 
     public void handleSignupResponse(SignupResponse signupResponse) {
-        if (signupResponse.isSuccess()) {
-            user = signupResponse.getUser();
+        handleAuthResponse(signupResponse.isSuccess(), signupResponse.getUser(),
+                signupResponse.getError(), "Signup");
+    }
+
+    private void handleAuthResponse(boolean success, User authUser, String error, String action) {
+        if (success) {
+            user = authUser;
             Platform.runLater(() -> {
-                controller.usernameLabel.setText(user.username);
-                controller.messageGrid.setVisible(true);
+                controller.usernameLabel.setText(authUser.getUsername());
+                controller.updateLoginState(true);
             });
-            System.out.println("Signup success: " + user.username);
         } else {
-            System.out.println("Signup failed: " + signupResponse.getError());
+            Platform.runLater(() -> controller.showError(action + " Failed", error));
         }
     }
 
     public void handleMessageResponse(MessageResponse messageResponse) {
         if (!messageResponse.isSuccess()) {
-            System.out.println("Message send failed: " + messageResponse.getError());
+            Platform.runLater(() -> controller.showError("Message Failed", messageResponse.getError()));
+        } else if (messageResponse.getError() != null && !messageResponse.getError().isEmpty()) {
+            Platform.runLater(() -> controller.addMessage(new Message("JChat", messageResponse.getError())));
         }
     }
 
@@ -110,7 +137,26 @@ public class Client extends Application {
     }
 
     public void handleMessage(Message message) {
-        Platform.runLater(() -> controller.addMessage(message));
+        Platform.runLater(() -> {
+            String username = message.getUsername();
+            if ("SYSTEM".equals(username)) {
+                controller.addMessage(message);
+                String content = message.getContent();
+                if (content != null) {
+                    if (content.endsWith("joined")) {
+                        String joinedUser = content.substring(0, content.indexOf(" "));
+                        controller.addOnlineUser(joinedUser);
+                    } else if (content.contains("kicked") || content.contains("banned")) {
+                        String target = content.substring(content.lastIndexOf(" ") + 1);
+                        controller.removeOnlineUser(target);
+                    } else if (content.contains("left")) {
+                        String target = content.substring(0, content.indexOf(" "));
+                    }
+                }
+            } else {
+                controller.addMessage(message);
+            }
+        });
     }
 
     public void handleInput() {
@@ -123,6 +169,7 @@ public class Client extends Application {
                     handleMessage(message);
                 }
             } catch (IOException e) {
+                Platform.runLater(() -> controller.showError("Connection Lost", "Disconnected from server"));
                 disconnect();
                 break;
             } catch (ClassNotFoundException e) {
@@ -132,7 +179,7 @@ public class Client extends Application {
         }
     }
 
-    private void disconnect() {
+    void disconnect() {
         System.out.println("Disconnected from server");
         this.user = null;
         try {
@@ -147,39 +194,36 @@ public class Client extends Application {
         this.in = null;
         this.out = null;
         this.socket = null;
-        Platform.runLater(() -> controller.usernameLabel.setText("Disconnected"));
-    }
-
-    public static String sha256(String password) {
-        try {
-            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] array = md.digest(password.getBytes());
-            StringBuilder sb = new StringBuilder();
-            for (byte b : array) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
+        Platform.runLater(() -> {
+            controller.usernameLabel.setText("Disconnected");
+            controller.clearMessages();
+            controller.updateLoginState(false);
+        });
     }
 
     public void login(String username, String password) throws IOException {
         LoginRequest loginRequest = new LoginRequest();
         loginRequest.setUsername(username);
-        loginRequest.setPasswordHash(sha256(password));
+        loginRequest.setPasswordHash(HashUtil.sha256(password));
         out.writeObject(loginRequest);
     }
 
     public void signup(String username, String password) throws IOException {
         SignupRequest signupRequest = new SignupRequest();
         signupRequest.setUsername(username);
-        signupRequest.setPasswordHash(sha256(password));
+        signupRequest.setPasswordHash(HashUtil.sha256(password));
         out.writeObject(signupRequest);
     }
 
     public void send(String content) throws IOException {
-        Message msg = new Message(user.username, content);
+        if (user == null) throw new IOException("Not logged in");
+        Message msg = new Message(user.getUsername(), content);
+        out.writeObject(msg);
+    }
+
+    public void send(String content, FileAttachment fileAttachment) throws IOException {
+        if (user == null) throw new IOException("Not logged in");
+        Message msg = new Message(user.getUsername(), content, fileAttachment);
         out.writeObject(msg);
     }
 
@@ -189,7 +233,7 @@ public class Client extends Application {
 
     public void quit() throws IOException {
         QuitRequest quitRequest = new QuitRequest();
-        quitRequest.setUsername(user != null ? user.username : "");
+        quitRequest.setUsername(user != null ? user.getUsername() : "");
         out.writeObject(quitRequest);
     }
 
