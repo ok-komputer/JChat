@@ -20,22 +20,29 @@ A federated chat application built with Java 25 + JavaFX 25 + SQLite.
 - **Java 25+** (JDK)
 - **Maven** (no wrapper required)
 
-### Build
+Build from source:
+
 ```bash
 mvn compile
 ```
 
 ### Run Server
 ```bash
-mvn javafx:run -Djavafx.run.args="server"
+java -jar target/JChat-1.0-SNAPSHOT.jar server
+# or: java -jar target/JChat-1.0-SNAPSHOT.jar server 9090
 ```
-Listens on port `8080`. Database file `data.db` is created on first start.
 
 ### Run Client
 ```bash
-mvn javafx:run
+java -jar target/JChat-1.0-SNAPSHOT.jar client
+# or just: java -jar target/JChat-1.0-SNAPSHOT.jar
 ```
-Opens the JavaFX chat window. Use the menu **连接** (Connect) to join the server.
+
+### Help
+```bash
+java -jar target/JChat-1.0-SNAPSHOT.jar help
+# or: java -jar target/JChat-1.0-SNAPSHOT.jar
+```
 
 ### Default Admin
 On first server start, a default admin account is created:
