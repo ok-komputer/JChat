@@ -1,6 +1,6 @@
 # JChat
 
-A federated chat application built with Java 21 + JavaFX 21 + SQLite.
+A federated chat application built with Java 25 + JavaFX 25 + SQLite.
 
 ## Features
 
@@ -17,7 +17,7 @@ A federated chat application built with Java 21 + JavaFX 21 + SQLite.
 ## Quick Start
 
 ### Prerequisites
-- **Java 21+** (JDK)
+- **Java 25+** (JDK)
 - **Maven** (no wrapper required)
 
 ### Build

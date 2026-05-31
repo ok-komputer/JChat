@@ -1,6 +1,6 @@
 # JChat — 联邦式 Java 聊天系统
 
-基于 Java 21 + JavaFX 21 + SQLite 的轻量级联邦式聊天应用。
+基于 Java 25 + JavaFX 25 + SQLite 的轻量级联邦式聊天应用。
 
 ## 功能特性
 
@@ -17,7 +17,7 @@
 ## 快速开始
 
 ### 环境要求
-- **Java 21+** (JDK)
+- **Java 25+** (JDK)
 - **Maven** 3.8+
 
 ### 构建
@@ -144,8 +144,8 @@ src/main/java/me/zzy2357/
 
 ## 技术栈
 
-- **Java 21** — 语言
-- **JavaFX 21** — 桌面 UI
+- **Java 25** — 语言
+- **JavaFX 25** — 桌面 UI
 - **SQLite** (sqlite-jdbc 3.50+) — 数据持久化
 - **Maven** — 构建管理
 - **ServerSocket + Object Serialization** — 网络协议

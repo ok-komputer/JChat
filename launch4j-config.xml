@@ -12,9 +12,10 @@
   </classPath>
   <jre>
     <path>%JAVA_HOME%;%PATH%</path>
-    <minVersion>21</minVersion>
+    <minVersion>25</minVersion>
     <opt>-Dprism.forceGPU=true</opt>
     <opt>-Dfile.encoding=UTF-8</opt>
+    <opt>--add-modules=javafx.controls,javafx.fxml</opt>
   </jre>
   <versionInfo>
     <fileVersion>1.0.0.0</fileVersion>
@@ -30,8 +31,8 @@
   </versionInfo>
   <messages>
     <startupErr>Unable to start JChat.</startupErr>
-    <jreNotFoundErr>Java 21 or later is required to run JChat. Please install Java from https://adoptium.net</jreNotFoundErr>
-    <jreVersionErr>JChat requires Java 21 or later. Your current Java version is too old.</jreVersionErr>
+    <jreNotFoundErr>Java 25 or later is required to run JChat. Please install Java from https://adoptium.net</jreNotFoundErr>
+    <jreVersionErr>JChat requires Java 25 or later. Your current Java version is too old.</jreVersionErr>
     <launcherErr>JChat launcher error. Please reinstall the application.</launcherErr>
   </messages>
 </launch4jConfig>
